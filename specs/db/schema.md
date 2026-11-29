@@ -22,6 +22,7 @@ This database architecture is designed for a space exploration information porta
 
 - **Missions & Master Data**: Missions maintain many-to-many relationships with agencies, spacecraft, and launches via dedicated junction tables (`mission_agencies`, `mission_spacecraft`, `mission_launches`), supporting rich nested JSON payload generation for frontend consumption.
 - **Launch Service Provider**: `launches.launch_service_provider_id` points to the agency that carried out the launch, as Launch Library 2 records it. It is `NULL` when the source does not name one, and it is set to `NULL` if that agency is deleted. It is separate from `mission_agencies`, which lists the agencies behind a mission.
+- **Mission Orbit and Target**: `missions.orbit` holds the name of the mission's orbit as Launch Library 2 records it (for example, `Lunar Orbit`, `Mars flyby`, `Low Earth Orbit`). `missions.target_body` is the mission's destination; Launch Library 2 has no destination field, so it is `NULL` for Launch Library 2 missions and is set only by the sample data. The orbit's `celestial_body` in Launch Library 2 is not used, because it is Earth even for orbits such as `Mars Orbit`.
 - **Source Provider Tracking**: Master records incorporate source provider identifiers (`source_provider`, `source_id`) to ensure seamless upstream synchronization and data provenance tracking.
 
 ## Future Considerations: Handling Unbound Entities (Launch / Spacecraft)

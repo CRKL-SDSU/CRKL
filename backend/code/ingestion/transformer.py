@@ -181,9 +181,9 @@ def transform_mission(mission: dict) -> dict:
     Returns:
             A dictionary containing the fields required by the missions table
     """
-    # get the information on any relevant celestial bodies (i.e., planets, stars, asteroids), including its orbit, if it exists
+    # get the mission's orbit, if it exists; LL2 names it (e.g., "Lunar Orbit", "Mars flyby"), and we keep that name as-is
+    # NOTE: the orbit's celestial_body is not the mission's destination (LL2 records Earth even for "Mars Orbit"), so it is not used
     orbit = mission.get("orbit") or {}
-    celestial_body = orbit.get("celestial_body") or {}
 
     # get the mission image & its metadata, if it exists
     image = mission.get("image") or {}
@@ -198,7 +198,8 @@ def transform_mission(mission: dict) -> dict:
         "source_id": str(mission["id"]),
         "name": mission["name"],
         "description": mission.get("description"),
-        "target_body": celestial_body.get("name"),
+        "target_body": None, # --> LL2 mission records have no destination field
+        "orbit": orbit.get("name"),
         "status": mission.get("status"), # --> as of now, returns "None" because LL2 mission records lack this field
         "image_url": image_url,
         "thumbnail_url": thumbnail_url,

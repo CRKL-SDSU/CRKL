@@ -29,7 +29,9 @@ def test_list_missions_defaults_to_related_search() -> None:
     assert response.json()["count"] == 1
     query, parameters = fetch_all.call_args.args
     assert "mission_launches" in query
-    assert len(parameters) == 16
+    # 7 mission columns, 8 related columns, then limit and offset
+    assert len(parameters) == 17
+    assert "orbit LIKE %s" in query
 
 
 def test_list_missions_can_disable_related_search() -> None:
@@ -41,7 +43,8 @@ def test_list_missions_can_disable_related_search() -> None:
     assert response.status_code == 200
     query, parameters = fetch_all.call_args.args
     assert "mission_launches" not in query
-    assert len(parameters) == 8
+    # 7 mission columns, then limit and offset
+    assert len(parameters) == 9
 
 
 def test_pagination_links_preserve_related_search_mode() -> None:
@@ -235,3 +238,16 @@ def test_remove_missing_tag_returns_not_found() -> None:
 
     assert response.status_code == 404
     assert connection.rolled_back
+
+
+def test_launches_match_through_their_missions_orbit() -> None:
+    with patch("endpoints.fetch_one", return_value={"count": 0}), patch(
+        "endpoints.fetch_all", return_value=[]
+    ) as fetch_all:
+        client.get("/api/v1/launches", params={"search": "lunar"})
+
+    query, parameters = fetch_all.call_args.args
+    assert "m.orbit LIKE %s" in query
+    # 4 launch columns, 5 mission columns, then limit and offset
+    assert len(parameters) == 11
+    assert parameters.count("%lunar%") == 9

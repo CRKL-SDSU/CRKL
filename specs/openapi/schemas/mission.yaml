@@ -16,6 +16,12 @@ components:
           type: string
         target_body:
           type: string
+          nullable: true
+          description: The mission's destination. Launch Library 2 missions don't record one, so this is null for them.
+        orbit:
+          type: string
+          nullable: true
+          description: The name of the mission's orbit as Launch Library 2 records it, such as "Lunar Orbit" or "Mars flyby"
         status:
           type: string
           nullable: true

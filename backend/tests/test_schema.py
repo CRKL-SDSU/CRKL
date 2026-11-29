@@ -36,3 +36,14 @@ def test_launches_point_to_their_launch_service_provider() -> None:
         text = path.read_text()
         assert "launch_service_provider_id" in _tables(path)["launches"], path
         assert "FOREIGN KEY (launch_service_provider_id) REFERENCES agencies(agency_id) ON DELETE SET NULL" in text, path
+
+
+def test_missions_have_an_orbit_after_the_target() -> None:
+    for path in SCHEMA_FILES:
+        columns = _tables(path)["missions"]
+        assert columns.index("orbit") == columns.index("target_body") + 1, path
+
+
+def test_migration_003_adds_the_mission_orbit() -> None:
+    text = (ROOT / "specs/db/migrations/003_add_mission_orbit.sql").read_text()
+    assert "ADD COLUMN orbit VARCHAR(100) AFTER target_body" in text

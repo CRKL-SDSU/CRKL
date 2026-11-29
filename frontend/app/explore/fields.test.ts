@@ -38,9 +38,16 @@ describe("cardFields", () => {
       { key: "status", label: "Status", value: "Scheduled" },
       { key: "launch_service_provider", label: "Launch provider", value: "NASA" }
     ]);
-    expect(cardFields({ status: null, target_body: "Moon" }, "missions")).toEqual([
+    expect(cardFields({ status: null, target_body: "Moon", orbit: null }, "missions")).toEqual([
       { key: "target_body", label: "Target", value: "Moon" },
+      { key: "orbit", label: "Orbit", value: "—" },
       { key: "status", label: "Status", value: "—" }
+    ]);
+    // Launch Library 2 missions have an orbit name but no target
+    expect(cardFields({ target_body: null, orbit: "Lunar Orbit" }, "missions").map((field) => field.value)).toEqual([
+      "—",
+      "Lunar Orbit",
+      "—"
     ]);
   });
 });
