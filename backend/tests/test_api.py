@@ -251,3 +251,27 @@ def test_launches_match_through_their_missions_orbit() -> None:
     # 4 launch columns, 5 mission columns, then limit and offset
     assert len(parameters) == 11
     assert parameters.count("%lunar%") == 9
+
+
+def test_list_can_find_a_record_by_its_source_id() -> None:
+    with patch("endpoints.fetch_one", return_value={"count": 1}), patch(
+        "endpoints.fetch_all", return_value=[{"agency_id": 7, "name": "NASA"}]
+    ) as fetch_all:
+        response = client.get("/api/v1/agencies", params={"source_provider": "ll2", "source_id": "44"})
+
+    assert response.status_code == 200
+    assert response.json()["results"] == [{"agency_id": 7, "name": "NASA"}]
+    query, parameters = fetch_all.call_args.args
+    assert "WHERE source_provider = %s AND source_id = %s" in query
+    assert parameters == ("ll2", "44", 20, 0)
+
+
+def test_source_filters_combine_with_a_search() -> None:
+    with patch("endpoints.fetch_one", return_value={"count": 0}), patch(
+        "endpoints.fetch_all", return_value=[]
+    ) as fetch_all:
+        client.get("/api/v1/launches", params={"search": "apollo", "related": "false", "source_id": "abc"})
+
+    query, parameters = fetch_all.call_args.args
+    assert ") AND source_id = %s" in query
+    assert parameters[-3:] == ("abc", 20, 0)

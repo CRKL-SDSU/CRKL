@@ -7,6 +7,8 @@ describe("ExplorePage", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    // the page mirrors its state into the URL; start each test from a plain /explore
+    window.history.replaceState(null, "", "/explore");
   });
 
   it("enables related search by default and sends the selected mode", async () => {
@@ -305,5 +307,77 @@ describe("ExplorePage", () => {
       "href",
       "https://crkl-sdsu.github.io/CRKL/"
     );
+  });
+
+  it("puts the search and the open record into the URL", async () => {
+    vi.spyOn(global, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ count: 1, results: [{ agency_id: 7, name: "NASA", source_provider: "ll2", source_id: "44" }] }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ agency_id: 7, name: "NASA", source_provider: "ll2", source_id: "44", missions: [] }),
+          { status: 200 }
+        )
+      );
+
+    render(<ExplorePage />);
+    fireEvent.click(screen.getByRole("button", { name: "Agencies" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "jaxa" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await waitFor(() => expect(window.location.search).toBe("?in=agencies&q=jaxa&related=0"));
+
+    fireEvent.click(await screen.findByRole("button", { name: /NASA/ }));
+    await waitFor(() => expect(window.location.search).toBe("?in=agencies&q=jaxa&related=0&open=agencies/ll2/44"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
+    await waitFor(() => expect(window.location.search).toBe("?in=agencies&q=jaxa&related=0"));
+  });
+
+  it("restores a shared search and opens the shared record by its source ID", async () => {
+    window.history.replaceState(null, "", "/explore?in=launches&q=lunar&related=0&open=launches/ll2/aed29ce0");
+    const fetchMock = vi
+      .spyOn(global, "fetch")
+      .mockImplementation(async (input) => {
+        const url = new URL(String(input), "http://localhost");
+        if (url.pathname === "/api/v1/launches/9") {
+          return new Response(JSON.stringify({ launch_id: 9, name: "Saturn V | Apollo 11", source_provider: "ll2", source_id: "aed29ce0", missions: [] }), { status: 200 });
+        }
+        if (url.searchParams.get("source_id") === "aed29ce0") {
+          return new Response(JSON.stringify({ count: 1, results: [{ launch_id: 9 }] }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ count: 0, results: [] }), { status: 200 });
+      });
+
+    render(<ExplorePage />);
+
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("Saturn V | Apollo 11"));
+    expect(screen.getByRole("searchbox")).toHaveValue("lunar");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Launches" })).toHaveAttribute("aria-pressed", "true");
+
+    const urls = fetchMock.mock.calls.map(([input]) => new URL(String(input), "http://localhost"));
+    const searchCall = urls.find((url) => url.pathname === "/api/v1/launches" && url.searchParams.get("search") === "lunar");
+    expect(searchCall?.searchParams.get("related")).toBe("false");
+    const lookup = urls.find((url) => url.searchParams.get("source_id") === "aed29ce0");
+    expect(lookup?.searchParams.get("source_provider")).toBe("ll2");
+  });
+
+  it("says so when a shared record isn't in the catalog", async () => {
+    window.history.replaceState(null, "", "/explore?q=apollo&open=agencies/ll2/99999");
+    vi.spyOn(global, "fetch").mockImplementation(
+      async () => new Response(JSON.stringify({ count: 0, results: [] }), { status: 200 })
+    );
+
+    render(<ExplorePage />);
+
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("isn't in the catalog"));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Record unavailable");
+    // the shared link stays in the address bar
+    expect(window.location.search).toBe("?q=apollo&open=agencies/ll2/99999");
   });
 });

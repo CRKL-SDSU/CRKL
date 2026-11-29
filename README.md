@@ -109,6 +109,22 @@ The search box on `/explore` accepts Gmail-style queries:
 Malformed queries, such as `(mars` without a closing parenthesis, return a 400
 error with a message that the page shows.
 
+**Shareable links:** the page keeps its search and open record in the URL, so
+a link opens the same view:
+
+| URL | Opens |
+| --- | --- |
+| `/explore?q=jaxa` | a mission search for `jaxa` |
+| `/explore?in=launches&q=lunar&related=0` | a launch search without related records |
+| `/explore?open=agencies/ll2/44` | NASA's detail panel |
+| `/explore?in=launches&q="Apollo 11"&open=launches/ll2/aed29ce0-d4e3-4177-b286-d186c7b21354` | a search with Saturn V \| Apollo 11 open |
+
+`in` is `missions` (the default), `agencies`, `spacecraft`, or `launches`;
+`related=0` turns off **Include related records**; and `open` names a record
+as `<type>/<source>/<source ID>`, so a link opens the same record on any
+database that loaded the same data, even though the database's own IDs may
+differ.
+
 **Tags** are user-defined labels on missions. Anyone can add or remove them in
 a mission's detail view; there is no login yet, so tags are recorded
 anonymously (`mission_tags.created_by` is `NULL`). The `users` table is in

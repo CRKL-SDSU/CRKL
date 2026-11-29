@@ -82,6 +82,13 @@ Open <http://localhost:3000/explore>.
    right. It copies a prompt for an AI assistant with the record's details and
    links to its Launch Library 2 data.
 
+The address bar keeps the search and the open record, so you can bookmark or
+share a view. For example,
+<http://localhost:3000/explore?in=launches&q=lunar&related=0> repeats step 3
+without related records, and
+<http://localhost:3000/explore?open=agencies/ll2/44> opens NASA. See
+[Shareable links](README.md#search-syntax-and-tags).
+
 The API console at <http://localhost:3000/> shows the raw JSON for list and
 detail requests.
 

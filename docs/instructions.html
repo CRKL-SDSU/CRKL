@@ -35,6 +35,7 @@
       <li class="sub"><a href="#results">Read the results</a></li>
       <li><a href="#details">Explore: viewing details</a></li>
       <li class="sub"><a href="#links">Following links</a></li>
+      <li class="sub"><a href="#share">Sharing a view</a></li>
       <li class="sub"><a href="#tags">Tags</a></li>
       <li class="sub"><a href="#controls">Panel controls</a></li>
       <li><a href="#messages">Messages you may see</a></li>
@@ -165,6 +166,22 @@
     <h3 id="links">Following links</h3>
     <p>Click any related record to open it <strong>in the same panel</strong>. This lets you walk through the catalog, e.g.:</p>
     <p class="path"><strong>National Aeronautics and Space Administration</strong> → <em>Apollo 11</em> → <em>Apollo LM | Apollo 11</em></p>
+
+    <h3 id="share">Sharing a view</h3>
+    <p>The address bar keeps your search and the open record, so you can bookmark a view or send the link to someone. Opening the link runs the same search and opens the same record.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>URL</th><th>Opens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/explore?q=jaxa</code></td><td>a mission search for <code>jaxa</code></td></tr>
+          <tr><td><code>/explore?in=launches&amp;q=lunar&amp;related=0</code></td><td>a launch search without related records</td></tr>
+          <tr><td><code>/explore?open=agencies/ll2/44</code></td><td>NASA's detail panel</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>in</code> picks the type (missions by default), <code>related=0</code> turns off <strong>Include related records</strong>, and <code>open</code> names a record by its source and source ID, such as <code>agencies/ll2/44</code>. Source IDs stay the same on every computer that loads the same data, so a shared link opens the same record there. If the record isn't in the catalog, the panel says so.</p>
 
     <h3 id="tags">Tags</h3>
     <p>Tags are labels anyone can add to a mission in its detail panel; there is no login yet. Tag names are stored in lowercase, can use letters, digits, spaces, and hyphens, and are at most 30 characters; a mission can have up to 10 tags. Click a tag on a result card or in a detail panel to search for it, or type <code>tag:moon</code>, or <code>tag:"ocean worlds"</code> for a tag with spaces.</p>
