@@ -65,8 +65,8 @@ Open <http://localhost:3000/explore>.
    the quotes). Each result card shows the launch date, status, launch
    provider, image, and source.
 2. **Open a record.** Click **Saturn V | Apollo 11**. The detail panel shows
-   the full image with its credit and license, the launch window, and the
-   related mission **Apollo 11**. Click the mission to move to it, and use
+   the full image with its license (and its credit, when Launch Library 2 has
+   one), the launch window, and the related mission **Apollo 11**. Click the mission to move to it, and use
    **Back** and **Forward** to move between records.
 3. **Related records.** Select **Launches** and search for `lunar`. With
    **Include related records** checked, launches also match through their

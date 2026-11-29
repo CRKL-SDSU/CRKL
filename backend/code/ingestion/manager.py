@@ -33,7 +33,8 @@ from .loader import (
     load_launches,
     load_missions,
     load_mission_agencies,
-    load_mission_launches
+    load_mission_launches,
+    refresh_table_statistics
 )
 # ================================================ #
 
@@ -383,6 +384,10 @@ def run_available_pipelines(
             "missions": len(prepare_mission_records(raw_launches)),
             "relationships": prepare_mission_relationships(raw_launches)
         })
+
+    # refresh MySQL's statistics so searches use the indexes right after the load
+    refresh_table_statistics()
+    logger.info("Refreshed table statistics")
 
     logger.info("Available ETL pipelines completed! :D")
     return results
