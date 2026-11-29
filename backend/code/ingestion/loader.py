@@ -422,3 +422,32 @@ def load_mission_launches(relationships: list[tuple[str, str]]) -> int:
             raise
 
     return loaded_count
+
+
+# tables whose index statistics MySQL's query planner relies on after a load
+ANALYZED_TABLES = (
+    "agencies",
+    "spacecraft",
+    "launches",
+    "missions",
+    "mission_agencies",
+    "mission_spacecraft",
+    "mission_launches",
+)
+
+
+# function that will refresh MySQL's table statistics after a load
+def refresh_table_statistics() -> None:
+    """
+    Refreshes MySQL's index statistics for the loaded tables
+
+    Right after the first load into an empty database, MySQL can still think a
+    junction table is empty, and plan searches that include related records
+    badly (about a minute instead of a fraction of a second). ANALYZE TABLE
+    updates the statistics right away instead of waiting for MySQL to do it.
+    """
+
+    with database_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(f"ANALYZE TABLE {', '.join(ANALYZED_TABLES)}")
+            cursor.fetchall()
