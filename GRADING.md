@@ -87,7 +87,8 @@ detail requests.
 ## 5. About the real data
 
 - Relationships are loaded as Launch Library 2 records them. Most real agencies
-  and spacecraft have few or no related missions; see **Relationships** under
+  have no related missions, and spacecraft have none yet; each launch shows its
+  **Launch provider** instead. See **Relationships** under
   [Data source and license](README.md#data-source-and-license).
 - Missions from Launch Library 2 have no status of their own, so their status
   shows "—".

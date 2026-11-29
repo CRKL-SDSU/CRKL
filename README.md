@@ -71,8 +71,9 @@ encourage caching it instead of querying the API from every client.
   of photos.
 - **Relationships:** we load the relationships as Launch Library 2 records
   them and do not infer new ones. Launch Library 2 lists the agencies behind a
-  mission for only a few missions (about 10 in our snapshot), so most real
-  agencies have no related missions. It records most agency involvement as a
+  mission for only some missions (about 1,000 of the 7,600 in our snapshot,
+  involving about 100 of the 350 agencies), so most real agencies have no
+  related missions. It records most agency involvement as a
   launch's launch service provider, which CRKL shows on each launch as
   **Launch provider** and does not copy into a mission's agencies. The launch
   list responses we import also do not say which spacecraft flew on a launch,
