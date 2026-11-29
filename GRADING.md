@@ -55,7 +55,8 @@ Optional, for comparison: the fictional sample data used by our tests.
 
 `--replace` deletes every mission, agency, spacecraft, launch, and tag first.
 Records from the sample data show **Source: Dummy**; real records show
-**Source: Launch Library 2**.
+**Source: Launch Library 2**. In a detail panel, the source ID of a real
+agency, spacecraft, or launch links to that record in the Launch Library 2 API.
 
 ## 4. Try it
 

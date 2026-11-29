@@ -73,13 +73,19 @@ export function detailFields(record: ApiRecord, resource: Resource): Field[] {
   return DETAIL_KEYS[resource].map((key) => toField(record, key));
 }
 
-// "Source: Launch Library 2 · 7a1b..." for the bottom of the detail panel
-export function sourceLine(record: ApiRecord): string | null {
+// the source's display name and the record's ID there, either of which may be missing
+export function sourceParts(record: ApiRecord): { name: string | null; id: string | null } | null {
   const provider = formatValue(record.source_provider);
   const id = formatValue(record.source_id);
   if (!provider && !id) return null;
-  const name = provider ? (PROVIDERS[provider] ?? provider) : null;
-  return `Source: ${[name, id].filter(Boolean).join(" · ")}`;
+  return { name: provider ? (PROVIDERS[provider] ?? provider) : null, id };
+}
+
+// "Source: Launch Library 2 · 7a1b..." for result cards and the bottom of the detail panel
+export function sourceLine(record: ApiRecord): string | null {
+  const parts = sourceParts(record);
+  if (!parts) return null;
+  return `Source: ${[parts.name, parts.id].filter(Boolean).join(" · ")}`;
 }
 
 // "Added 2026-11-26 18:29 UTC · Updated 2026-11-27 09:00 UTC", shown small under the source line

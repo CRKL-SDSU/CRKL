@@ -8,6 +8,7 @@ import { aboutUrl } from "../site";
 import { CopyPromptButton } from "./copy-prompt-button";
 import { cardFields, detailFields, sourceLine, timestampLine } from "./fields";
 import { RecordImage } from "./record-image";
+import { SourceLine } from "./source-line";
 
 type Resource = "missions" | "agencies" | "spacecraft" | "launches";
 type ApiRecord = Record<string, unknown>;
@@ -613,7 +614,7 @@ export default function ExplorePage() {
                   ))}
                 <div className="detail-meta">
                   <div className="detail-meta-lines">
-                    {sourceLine(detail.record) && <span>{sourceLine(detail.record)}</span>}
+                    <SourceLine record={detail.record} resource={detail.resource} />
                     {timestampLine(detail.record) && <span>{timestampLine(detail.record)}</span>}
                   </div>
                   <CopyPromptButton record={detail.record} resource={detail.resource} />

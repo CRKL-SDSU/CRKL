@@ -200,6 +200,8 @@ footer a:hover { color: var(--accent); }
 .detail-fields .detail-field-wide span { line-height: 1.6; white-space: pre-line; }
 .detail-meta { align-items: flex-end; border-top: 1px solid var(--line); color: var(--muted); display: flex; font-family: "DM Mono", monospace; font-size: 10px; gap: 16px; justify-content: space-between; margin-top: 26px; padding-top: 14px; }
 .detail-meta-lines { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.source-line a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.source-line a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .copy-prompt { align-items: center; background: transparent; border: 1px solid var(--line); color: var(--muted); display: inline-flex; flex: none; font-family: "DM Mono", monospace; font-size: 10px; gap: 6px; padding: 6px; }
 .copy-prompt-spark { fill: var(--accent); stroke: var(--accent); }
 .copy-prompt:hover { border-color: var(--accent); color: var(--accent); }
