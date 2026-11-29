@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "../brand";
 import { aboutUrl } from "../site";
@@ -9,6 +9,7 @@ import { CopyPromptButton } from "./copy-prompt-button";
 import { cardFields, detailFields, isWideField, sourceLine, timestampLine } from "./fields";
 import { RecordImage } from "./record-image";
 import { SourceLine } from "./source-line";
+import { OpenTarget, buildExploreSearch, formatOpenFor, parseExploreUrl, parseOpen } from "./url-state";
 
 type Resource = "missions" | "agencies" | "spacecraft" | "launches";
 type ApiRecord = Record<string, unknown>;
@@ -110,6 +111,11 @@ export default function ExplorePage() {
   const [tagSuggestions, setTagSuggestions] = useState<TagRecord[]>([]);
   const [tagError, setTagError] = useState("");
   const [tagSaving, setTagSaving] = useState(false);
+  // the last search that ran, mirrored into the URL so it can be shared
+  const [lastSearch, setLastSearch] = useState<{ query: string; resource: Resource; related: boolean } | null>(null);
+  const urlLoaded = useRef(false);
+  // what the URL asked to restore on load; until that has happened, the URL is left as it is
+  const pendingRestore = useRef({ search: false, open: false });
 
   async function loadDetail(target: DetailTarget) {
     setDetail({ ...target, record: null, loading: true, error: "" });
@@ -175,16 +181,17 @@ export default function ExplorePage() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
-  async function runSearch(searchQuery: string, searchResource: Resource) {
+  async function runSearch(searchQuery: string, searchResource: Resource, related: boolean = includeRelated) {
     setSearched(true);
     setLoading(true);
     setError("");
     setSearchedQuery(searchQuery.trim());
+    setLastSearch({ query: searchQuery.trim(), resource: searchResource, related });
 
     try {
       const params = new URLSearchParams({ limit: "100", offset: "0" });
       if (searchQuery.trim()) params.set("search", searchQuery.trim());
-      params.set("related", String(includeRelated));
+      params.set("related", String(related));
       const response = await fetch(
         `${apiBaseUrl.replace(/\/$/, "")}/${searchResource}?${params.toString()}`,
         { headers: { Accept: "application/json" } }
@@ -320,6 +327,80 @@ export default function ExplorePage() {
     };
   }, [tagInput]);
 
+  // open a record named by its source ID, as in a shared link
+  async function openFromSource(target: OpenTarget) {
+    setDetail({ resource: target.resource, id: target.sourceId, record: null, loading: true, error: "" });
+    try {
+      const params = new URLSearchParams({
+        source_provider: target.provider,
+        source_id: target.sourceId,
+        related: "false",
+        limit: "1"
+      });
+      const response = await fetch(`${apiBaseUrl}/${target.resource}?${params.toString()}`, {
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error(await errorMessage(response));
+      const body = (await response.json()) as { results?: ApiRecord[] };
+      const id = body.results?.[0]?.[resourceIdKeys[target.resource]];
+      if (typeof id !== "string" && typeof id !== "number") {
+        throw new Error(
+          `This ${singularLabels[target.resource]} (${target.provider} ${target.sourceId}) isn't in the catalog. Load the data first.`
+        );
+      }
+      openDetail(target.resource, id);
+    } catch (requestError) {
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              loading: false,
+              error: requestError instanceof Error ? requestError.message : "Unable to load this record."
+            }
+          : current
+      );
+    }
+  }
+
+  // on first load, restore the search and the open record from the URL
+  useEffect(() => {
+    if (urlLoaded.current) return;
+    urlLoaded.current = true;
+    const state = parseExploreUrl(window.location.search);
+    pendingRestore.current = { search: state.search, open: state.open !== null };
+    if (state.search) {
+      setQuery(state.query);
+      setResource(state.resource);
+      setIncludeRelated(state.related);
+      void runSearch(state.query, state.resource, state.related);
+    }
+    if (state.open) void openFromSource(state.open);
+    // runs once on load; later changes go the other way, from the page into the URL
+  }, []);
+
+  // keep the URL in step with the last search and the open record, without adding history entries
+  const openParam = detail?.record ? formatOpenFor(detail.resource, detail.record) : "";
+  const detailOpen = detail !== null;
+  const detailSettled = detail !== null && !detail.loading;
+  useEffect(() => {
+    if (!urlLoaded.current) return;
+    const pending = pendingRestore.current;
+    if (pending.search) {
+      if (!lastSearch) return;
+      pending.search = false;
+    }
+    if (pending.open) {
+      if (!detailSettled) return;
+      pending.open = false;
+    }
+    // while a record is loading or failed to load, keep whatever the URL already says about it
+    if (detailOpen && !openParam) return;
+    const next = buildExploreSearch({ search: lastSearch, open: parseOpen(openParam) });
+    if (next !== window.location.search) {
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}`);
+    }
+  }, [lastSearch, openParam, detailOpen, detailSettled]);
+
   function changeResource(value: Resource) {
     setResource(value);
     setResults([]);
@@ -365,6 +446,7 @@ export default function ExplorePage() {
           <span>Search in</span>
           {resources.map((item) => (
             <button
+              aria-pressed={resource === item.value}
               className={resource === item.value ? "active" : ""}
               key={item.value}
               onClick={() => changeResource(item.value)}
@@ -484,7 +566,7 @@ export default function ExplorePage() {
             <div className="detail-header">
               <div>
                 <p className="eyebrow">{resourceLabel(detail.resource)} detail</p>
-                <h2>{detail.record ? titleFor(detail.record) : "Loading record..."}</h2>
+                <h2>{detail.record ? titleFor(detail.record) : detail.error ? "Record unavailable" : "Loading record..."}</h2>
               </div>
               <div className="detail-actions">
                 <button

@@ -24,6 +24,24 @@ paths:
           schema:
             type: string
             default: ''
+        - name: related
+          in: query
+          description: When true, records also match through their related records (for example, launches through their missions).
+          schema:
+            type: boolean
+            default: true
+        - name: source_provider
+          in: query
+          description: Only records from this source, such as `ll2` or `dummy`. Used with `source_id` to find one record by its ID at the source.
+          schema:
+            type: string
+            maxLength: 50
+        - name: source_id
+          in: query
+          description: Only the record with this ID at its source, such as `44` for NASA in Launch Library 2
+          schema:
+            type: string
+            maxLength: 50
       responses:
         '200':
           description: Successful response

@@ -264,10 +264,12 @@ def _list_resource(
     offset: int,
     search: str,
     related: bool,
+    source_provider: str = "",
+    source_id: str = "",
 ) -> dict[str, Any]:
     table, id_column = RESOURCE_CONFIG[resource]
     search = search.strip()
-    where = ""
+    conditions: list[str] = []
     parameters: tuple[Any, ...] = ()
 
     # "try to parse the search query, and reject malformed queries with a 400 error"
@@ -279,7 +281,17 @@ def _list_resource(
     # "if given a search, build the WHERE clause from the parsed query"
     if expression is not None:
         condition, parameters = _search_condition(expression, resource, related)
-        where = f" WHERE {condition}"
+        conditions.append(f"({condition})")
+
+    # exact source filters, so a shared link can find a record by its source ID on any database
+    if source_provider.strip():
+        conditions.append("source_provider = %s")
+        parameters += (source_provider.strip(),)
+    if source_id.strip():
+        conditions.append("source_id = %s")
+        parameters += (source_id.strip(),)
+
+    where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
 
     # missions also return their tags, and launches their provider's name, so result cards can show them
     columns = f"*, {EXTRA_COLUMNS[resource]}" if resource in EXTRA_COLUMNS else "*"
@@ -357,8 +369,10 @@ def list_missions(
     offset: int = Query(default=0, ge=0),
     search: str = Query(default=""),
     related: bool = Query(default=True),
+    source_provider: str = Query(default="", max_length=50),
+    source_id: str = Query(default="", max_length=50),
 ) -> dict[str, Any]:
-    return _list_resource("missions", request, limit, offset, search, related)
+    return _list_resource("missions", request, limit, offset, search, related, source_provider, source_id)
 
 # API endpoint for specifying mission details, which can be customized to include related records from the other tables (agencies, spacecraft, launches)
 @router.get("/missions/{id}", summary="Get mission details")
@@ -404,8 +418,10 @@ def list_agencies(
     offset: int = Query(default=0, ge=0),
     search: str = Query(default=""),
     related: bool = Query(default=True),
+    source_provider: str = Query(default="", max_length=50),
+    source_id: str = Query(default="", max_length=50),
 ) -> dict[str, Any]:
-    return _list_resource("agencies", request, limit, offset, search, related)
+    return _list_resource("agencies", request, limit, offset, search, related, source_provider, source_id)
 
 # API endpoint for specifying agency details, which can be customized to include related records from the missions table
 @router.get("/agencies/{id}", summary="Get agency details")
@@ -434,8 +450,10 @@ def list_spacecraft(
     offset: int = Query(default=0, ge=0),
     search: str = Query(default=""),
     related: bool = Query(default=True),
+    source_provider: str = Query(default="", max_length=50),
+    source_id: str = Query(default="", max_length=50),
 ) -> dict[str, Any]:
-    return _list_resource("spacecraft", request, limit, offset, search, related)
+    return _list_resource("spacecraft", request, limit, offset, search, related, source_provider, source_id)
 
 # API endpoint for specifying spacecraft details, which can be customized to include related records from the missions table
 @router.get("/spacecraft/{id}", summary="Get spacecraft details")
@@ -464,8 +482,10 @@ def list_launches(
     offset: int = Query(default=0, ge=0),
     search: str = Query(default=""),
     related: bool = Query(default=True),
+    source_provider: str = Query(default="", max_length=50),
+    source_id: str = Query(default="", max_length=50),
 ) -> dict[str, Any]:
-    return _list_resource("launches", request, limit, offset, search, related)
+    return _list_resource("launches", request, limit, offset, search, related, source_provider, source_id)
 
 # API endpoint for specifying launch details, which can be customized to include related records from the missions table
 @router.get("/launches/{id}", summary="Get launch details")
