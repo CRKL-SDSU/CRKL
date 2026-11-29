@@ -76,7 +76,8 @@ CREATE TABLE missions (
     source_id VARCHAR(50) NOT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT,
-    target_body VARCHAR(100),
+    target_body VARCHAR(100), -- the mission's destination; NULL for LL2 missions, which don't record one
+    orbit VARCHAR(100), -- the orbit's name as LL2 records it (e.g., Lunar Orbit, Mars flyby); NULL when unknown
     status VARCHAR(50), -- NULL: LL2 missions have no status of their own
     image_url TEXT,
     thumbnail_url TEXT, -- small square crop of a photo; not used for logos

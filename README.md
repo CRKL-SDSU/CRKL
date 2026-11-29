@@ -79,6 +79,12 @@ encourage caching it instead of querying the API from every client.
   list responses we import also do not say which spacecraft flew on a launch,
   so real spacecraft have no related missions yet. The sample data has more
   relationships than the real data for this reason.
+- **Mission target and orbit:** Launch Library 2 has no field for a mission's
+  destination. CRKL shows the name of the mission's orbit as Launch Library 2
+  records it (for example, **Orbit: Lunar Orbit** for Apollo 11), and leaves
+  **Target** empty for real missions. We don't use the orbit's celestial body
+  as the target, because Launch Library 2 records Earth there even for orbits
+  such as Mars Orbit.
 - **Sample data:** the records in `specs/db/dummy_data.sql` are fictional
   sample data in the Launch Library 2 format, kept for testing. They are not
   loaded by default (see [Load data](#load-data)). Their `source_provider` is

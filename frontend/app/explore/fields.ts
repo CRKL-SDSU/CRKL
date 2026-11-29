@@ -12,6 +12,7 @@ const LABELS: Record<string, string> = {
   description: "Description",
   launch_service_provider: "Launch provider",
   net: "Launch date (NET)",
+  orbit: "Orbit",
   role: "Role",
   spacecraft_type: "Type",
   status: "Status",
@@ -22,7 +23,7 @@ const LABELS: Record<string, string> = {
 
 // the few fields worth a glance on a result card; the rest are in the detail panel
 const CARD_KEYS: Record<Resource, string[]> = {
-  missions: ["target_body", "status"],
+  missions: ["target_body", "orbit", "status"],
   agencies: ["abbrev", "country_code"],
   spacecraft: ["spacecraft_type"],
   launches: ["net", "status", "launch_service_provider"]
@@ -30,7 +31,7 @@ const CARD_KEYS: Record<Resource, string[]> = {
 
 // the fields in the detail panel, in order; empty ones still show as "—"
 const DETAIL_KEYS: Record<Resource, string[]> = {
-  missions: ["description", "target_body", "status"],
+  missions: ["description", "target_body", "orbit", "status"],
   agencies: ["abbrev", "country_code"],
   spacecraft: ["spacecraft_type"],
   launches: ["net", "status", "launch_service_provider", "window_start", "window_end"]

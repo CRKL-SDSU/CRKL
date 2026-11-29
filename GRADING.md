@@ -92,6 +92,9 @@ detail requests.
   [Data source and license](README.md#data-source-and-license).
 - Missions from Launch Library 2 have no status of their own, so their status
   shows "—".
+- Launch Library 2 records a mission's orbit (such as **Lunar Orbit** for
+  Apollo 11) but not its destination, so real missions show **Orbit** and their
+  **Target** shows "—". Only the sample data sets a target.
 
 ## 6. Stop and reset
 

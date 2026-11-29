@@ -262,14 +262,15 @@ def load_missions(missions: list[dict]) -> int:
     query = """
         INSERT INTO missions (
             source_provider, source_id, name, description,
-            target_body, status, image_url, thumbnail_url,
+            target_body, orbit, status, image_url, thumbnail_url,
             image_credit, image_license
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON DUPLICATE KEY UPDATE
             name = VALUES(name),
             description = VALUES(description),
             target_body = VALUES(target_body),
+            orbit = VALUES(orbit),
             status = VALUES(status),
             image_url = VALUES(image_url),
             thumbnail_url = VALUES(thumbnail_url),
@@ -293,6 +294,7 @@ def load_missions(missions: list[dict]) -> int:
                         mission["name"],
                         mission["description"],
                         mission["target_body"],
+                        mission["orbit"],
                         mission["status"],
                         mission["image_url"],
                         mission["thumbnail_url"],

@@ -25,7 +25,7 @@ RESOURCE_CONFIG = {
 
 # defining the columns to be searched for each resouce when a search query is provided
 SEARCH_COLUMNS = {
-    "missions": ("name", "description", "target_body", "status", "source_provider", "source_id"),
+    "missions": ("name", "description", "target_body", "orbit", "status", "source_provider", "source_id"),
     "agencies": ("name", "abbrev", "country_code", "source_provider", "source_id"),
     "spacecraft": ("name", "spacecraft_type", "source_provider", "source_id"),
     "launches": ("name", "status", "source_provider", "source_id"),
@@ -72,9 +72,10 @@ RELATED_SEARCH = {
               AND (m.name LIKE %s ESCAPE '\\\\'
                    OR m.description LIKE %s ESCAPE '\\\\'
                    OR m.target_body LIKE %s ESCAPE '\\\\'
+                   OR m.orbit LIKE %s ESCAPE '\\\\'
                    OR m.status LIKE %s ESCAPE '\\\\')
         )""",
-        ("m", "m", "m", "m"),
+        ("m", "m", "m", "m", "m"),
     ),
     "spacecraft": (
         """EXISTS (
@@ -85,9 +86,10 @@ RELATED_SEARCH = {
               AND (m.name LIKE %s ESCAPE '\\\\'
                    OR m.description LIKE %s ESCAPE '\\\\'
                    OR m.target_body LIKE %s ESCAPE '\\\\'
+                   OR m.orbit LIKE %s ESCAPE '\\\\'
                    OR m.status LIKE %s ESCAPE '\\\\')
         )""",
-        ("m", "m", "m", "m"),
+        ("m", "m", "m", "m", "m"),
     ),
     "launches": (
         """EXISTS (
@@ -98,9 +100,10 @@ RELATED_SEARCH = {
               AND (m.name LIKE %s ESCAPE '\\\\'
                    OR m.description LIKE %s ESCAPE '\\\\'
                    OR m.target_body LIKE %s ESCAPE '\\\\'
+                   OR m.orbit LIKE %s ESCAPE '\\\\'
                    OR m.status LIKE %s ESCAPE '\\\\')
         )""",
-        ("m", "m", "m", "m"),
+        ("m", "m", "m", "m", "m"),
     ),
 }
 

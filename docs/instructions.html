@@ -60,7 +60,7 @@
           <tr><th>Resource</th><th>What it describes</th><th>Example</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Missions</strong></td><td>A space mission and its description</td><td><em>Apollo 11</em>, <em>Gemini IV (Gemini 4)</em></td></tr>
+          <tr><td><strong>Missions</strong></td><td>A space mission, its description, and its orbit</td><td><em>Apollo 11</em>, <em>Gemini IV (Gemini 4)</em></td></tr>
           <tr><td><strong>Agencies</strong></td><td>A space agency or company, with its abbreviation and country</td><td><em>National Aeronautics and Space Administration</em> (NASA), <em>European Space Agency</em> (ESA)</td></tr>
           <tr><td><strong>Spacecraft</strong></td><td>A spacecraft and its type</td><td><em>Apollo Columbia CSM-107</em> (Capsule)</td></tr>
           <tr><td><strong>Launches</strong></td><td>A launch with its date, window, status, and launch provider</td><td><em>Saturn V | Apollo 11</em></td></tr>
@@ -68,7 +68,7 @@
       </table>
     </div>
     <p>Missions are the center of the catalog. Each mission can be linked to several <strong>agencies</strong>, <strong>spacecraft</strong>, and <strong>launches</strong>, and agencies, spacecraft, and launches are connected to each other <strong>through missions</strong>. Each launch also names its <strong>launch provider</strong>, the agency that carried it out.</p>
-    <p class="note"><strong>Note:</strong> Relationships are loaded as Launch Library 2 records them. It lists the agencies behind only some missions (about 1,000 of 7,600), and the data we load doesn't say which spacecraft flew on a launch, so most real agencies have no related missions, and spacecraft have none yet. Every launch shows the agency that carried it out as <strong>Launch provider</strong>. Launches are linked to their missions.</p>
+    <p class="note"><strong>Note:</strong> Relationships are loaded as Launch Library 2 records them. It lists the agencies behind only some missions (about 1,000 of 7,600), and the data we load doesn't say which spacecraft flew on a launch, so most real agencies have no related missions, and spacecraft have none yet. Every launch shows the agency that carried it out as <strong>Launch provider</strong>. Launches are linked to their missions. Launch Library 2 records a mission's <strong>Orbit</strong> (such as <em>Lunar Orbit</em>) but not its destination, so <strong>Target</strong> shows <code>—</code> for real missions.</p>
 
     <h2 id="searching">Explore: searching the catalog</h2>
     <p>Open <a href="http://localhost:3000/explore">http://localhost:3000/explore</a>.</p>
@@ -104,7 +104,7 @@
           <tr><th>Searching in</th><th>Matches on</th></tr>
         </thead>
         <tbody>
-          <tr><td>Missions</td><td>name, description, target body, status, source, source ID</td></tr>
+          <tr><td>Missions</td><td>name, description, target body, orbit, status, source, source ID</td></tr>
           <tr><td>Agencies</td><td>name, abbreviation, country code, source, source ID</td></tr>
           <tr><td>Spacecraft</td><td>name, spacecraft type, source, source ID</td></tr>
           <tr><td>Launches</td><td>name, status, source, source ID</td></tr>
@@ -121,7 +121,7 @@
         </thead>
         <tbody>
           <tr><td>Missions</td><td>a linked agency, spacecraft, or launch matches</td></tr>
-          <tr><td>Agencies / Spacecraft / Launches</td><td>a linked mission matches (name, description, target body, status)</td></tr>
+          <tr><td>Agencies / Spacecraft / Launches</td><td>a linked mission matches (name, description, target body, orbit, status)</td></tr>
         </tbody>
       </table>
     </div>
