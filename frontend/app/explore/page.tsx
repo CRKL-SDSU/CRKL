@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { BrandLogo } from "../brand";
 import { aboutUrl } from "../site";
 import { CopyPromptButton } from "./copy-prompt-button";
-import { cardFields, detailFields, sourceLine, timestampLine } from "./fields";
+import { cardFields, detailFields, isWideField, sourceLine, timestampLine } from "./fields";
 import { RecordImage } from "./record-image";
 import { SourceLine } from "./source-line";
 
@@ -522,7 +522,7 @@ export default function ExplorePage() {
                 <RecordImage record={detail.record} resource={detail.resource} variant="detail" />
                 <div className="detail-fields">
                   {detailFields(detail.record, detail.resource).map((field) => (
-                    <div className={field.key === "description" ? "detail-field-wide" : undefined} key={field.key}>
+                    <div className={isWideField(field.key) ? "detail-field-wide" : undefined} key={field.key}>
                       <b>{field.label}</b>
                       <span>{field.value}</span>
                     </div>

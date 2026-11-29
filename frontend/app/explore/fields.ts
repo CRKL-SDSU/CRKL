@@ -37,6 +37,14 @@ const DETAIL_KEYS: Record<Resource, string[]> = {
   launches: ["net", "status", "launch_service_provider", "window_start", "window_end"]
 };
 
+// fields that take a full row in the detail panel's two-column grid; a full-width provider
+// also puts a launch's window opens and closes side by side on the next row
+const WIDE_KEYS = new Set(["description", "launch_service_provider"]);
+
+export function isWideField(key: string) {
+  return WIDE_KEYS.has(key);
+}
+
 export const EMPTY_VALUE = "—";
 
 // display names for source_provider; "dummy" marks the fictional sample data in specs/db/dummy_data.sql
