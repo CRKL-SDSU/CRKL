@@ -6,8 +6,9 @@ import { FormEvent, useEffect, useState } from "react";
 import { BrandLogo } from "../brand";
 import { aboutUrl } from "../site";
 import { CopyPromptButton } from "./copy-prompt-button";
-import { cardFields, detailFields, sourceLine, timestampLine } from "./fields";
+import { cardFields, detailFields, isWideField, sourceLine, timestampLine } from "./fields";
 import { RecordImage } from "./record-image";
+import { SourceLine } from "./source-line";
 
 type Resource = "missions" | "agencies" | "spacecraft" | "launches";
 type ApiRecord = Record<string, unknown>;
@@ -521,7 +522,7 @@ export default function ExplorePage() {
                 <RecordImage record={detail.record} resource={detail.resource} variant="detail" />
                 <div className="detail-fields">
                   {detailFields(detail.record, detail.resource).map((field) => (
-                    <div className={field.key === "description" ? "detail-field-wide" : undefined} key={field.key}>
+                    <div className={isWideField(field.key) ? "detail-field-wide" : undefined} key={field.key}>
                       <b>{field.label}</b>
                       <span>{field.value}</span>
                     </div>
@@ -581,6 +582,7 @@ export default function ExplorePage() {
                   .map(([field, value]) => (
                     <section className="related-section" key={field}>
                       <h3>{field.replaceAll("_", " ")}</h3>
+                      {(value as unknown[]).length === 0 && <span className="tag-empty">None recorded.</span>}
                       <div className="related-grid">
                         {(value as unknown[]).map((item, index) => {
                           if (typeof item !== "object" || item === null) return null;
@@ -589,22 +591,29 @@ export default function ExplorePage() {
                           const relatedId = relatedResource
                             ? relatedRecord[resourceIdKeys[relatedResource]]
                             : undefined;
+                          const canOpen =
+                            Boolean(relatedResource) && (typeof relatedId === "string" || typeof relatedId === "number");
                           return (
                             <button
                               className="related-card"
-                              disabled={!relatedResource || (typeof relatedId !== "string" && typeof relatedId !== "number")}
+                              disabled={!canOpen}
                               key={`${field}-${String(relatedId || index)}`}
                               onClick={() =>
                                 relatedResource &&
                                 (typeof relatedId === "string" || typeof relatedId === "number") &&
                                 openDetail(relatedResource, relatedId)
                               }
+                              title={canOpen ? `Open ${titleFor(relatedRecord)}` : undefined}
                               type="button"
                             >
                               <span>{titleFor(relatedRecord)}</span>
-                              {typeof relatedRecord.role === "string" && relatedRecord.role && (
-                                <small>{relatedRecord.role}</small>
-                              )}
+                              <span className="related-card-end">
+                                {typeof relatedRecord.role === "string" && relatedRecord.role && (
+                                  <small>{relatedRecord.role}</small>
+                                )}
+                                {/* an arrow, so it reads as a link to that record */}
+                                {canOpen && <span aria-hidden="true" className="related-arrow">→</span>}
+                              </span>
                             </button>
                           );
                         })}
@@ -613,7 +622,7 @@ export default function ExplorePage() {
                   ))}
                 <div className="detail-meta">
                   <div className="detail-meta-lines">
-                    {sourceLine(detail.record) && <span>{sourceLine(detail.record)}</span>}
+                    <SourceLine record={detail.record} resource={detail.resource} />
                     {timestampLine(detail.record) && <span>{timestampLine(detail.record)}</span>}
                   </div>
                   <CopyPromptButton record={detail.record} resource={detail.resource} />

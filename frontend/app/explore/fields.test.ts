@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cardFields, detailFields, formatValue, sourceLine, timestampLine } from "./fields";
+import { cardFields, detailFields, formatValue, isWideField, sourceLine, timestampLine } from "./fields";
 
 const launch = {
   launch_id: 1,
@@ -74,5 +74,16 @@ describe("metadata lines", () => {
     expect(sourceLine({ source_provider: "dummy", source_id: "ag-101" })).toBe("Source: Dummy · ag-101");
     expect(sourceLine({})).toBeNull();
     expect(timestampLine({ updated_at: "2026-11-27T09:00:00" })).toBe("Updated 2026-11-27 09:00 UTC");
+  });
+});
+
+describe("isWideField", () => {
+  it("gives the description and launch provider a full row, so a launch's window fields share the next one", () => {
+    const keys = detailFields({}, "launches").map((field) => field.key);
+    expect(keys.filter(isWideField)).toEqual(["launch_service_provider"]);
+    // net and status share row 1, the provider fills row 2, the window fields share row 3
+    expect(keys).toEqual(["net", "status", "launch_service_provider", "window_start", "window_end"]);
+    expect(isWideField("description")).toBe(true);
+    expect(isWideField("window_start")).toBe(false);
   });
 });

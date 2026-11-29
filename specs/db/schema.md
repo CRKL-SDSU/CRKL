@@ -11,7 +11,7 @@ This database architecture is designed for a space exploration information porta
 - **launches**: Master table tracking launch events, including launch windows, status, net (No-Earlier-Than) times, and the launch service provider (`launch_service_provider_id`, the agency that carried out the launch).
 - **spacecraft**: Master table storing spacecraft variations, types, and technical specifications.
 - **missions**: Core table tracking specific space missions, target bodies, statuses, and descriptive metadata.
-- **mission_agencies**: Junction table connecting missions to agencies with assigned operational roles (e.g., Primary, Contributor).
+- **mission_agencies**: Junction table connecting missions to agencies with assigned operational roles (e.g., Primary, Contributor). Launch Library 2 doesn't record an agency's role in a mission, so the ETL stores `NULL` for those rows instead of the column's `Primary` default; only the sample data sets a role.
 - **mission_spacecraft**: Junction table linking missions to the spacecraft assets utilized during the operation.
 - **mission_launches**: Junction table connecting missions to their respective launch events.
 - **tags**: Taxonomy structure used for filtering and categorizing missions.

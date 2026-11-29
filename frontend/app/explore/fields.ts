@@ -37,6 +37,14 @@ const DETAIL_KEYS: Record<Resource, string[]> = {
   launches: ["net", "status", "launch_service_provider", "window_start", "window_end"]
 };
 
+// fields that take a full row in the detail panel's two-column grid; a full-width provider
+// also puts a launch's window opens and closes side by side on the next row
+const WIDE_KEYS = new Set(["description", "launch_service_provider"]);
+
+export function isWideField(key: string) {
+  return WIDE_KEYS.has(key);
+}
+
 export const EMPTY_VALUE = "—";
 
 // display names for source_provider; "dummy" marks the fictional sample data in specs/db/dummy_data.sql
@@ -73,13 +81,19 @@ export function detailFields(record: ApiRecord, resource: Resource): Field[] {
   return DETAIL_KEYS[resource].map((key) => toField(record, key));
 }
 
-// "Source: Launch Library 2 · 7a1b..." for the bottom of the detail panel
-export function sourceLine(record: ApiRecord): string | null {
+// the source's display name and the record's ID there, either of which may be missing
+export function sourceParts(record: ApiRecord): { name: string | null; id: string | null } | null {
   const provider = formatValue(record.source_provider);
   const id = formatValue(record.source_id);
   if (!provider && !id) return null;
-  const name = provider ? (PROVIDERS[provider] ?? provider) : null;
-  return `Source: ${[name, id].filter(Boolean).join(" · ")}`;
+  return { name: provider ? (PROVIDERS[provider] ?? provider) : null, id };
+}
+
+// "Source: Launch Library 2 · 7a1b..." for result cards and the bottom of the detail panel
+export function sourceLine(record: ApiRecord): string | null {
+  const parts = sourceParts(record);
+  if (!parts) return null;
+  return `Source: ${[parts.name, parts.id].filter(Boolean).join(" · ")}`;
 }
 
 // "Added 2026-11-26 18:29 UTC · Updated 2026-11-27 09:00 UTC", shown small under the source line

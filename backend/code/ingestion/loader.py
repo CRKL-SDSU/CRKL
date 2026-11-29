@@ -337,15 +337,18 @@ def load_mission_agencies(relationships: list[tuple[str, str]]) -> int:
     if not relationships: return 0
 
     # query statement
+    # NOTE: LL2 doesn't say what role an agency played in a mission, so role is NULL instead of the column's
+    # 'Primary' default; a rerun also clears the 'Primary' that earlier loads stored
     query = """
-        INSERT IGNORE INTO mission_agencies (mission_id, agency_id)
-        SELECT missions.mission_id, agencies.agency_id
+        INSERT INTO mission_agencies (mission_id, agency_id, role)
+        SELECT missions.mission_id, agencies.agency_id, NULL
         FROM missions
         JOIN agencies
             ON agencies.source_provider = 'll2'
             AND agencies.source_id = %s
         WHERE missions.source_provider = 'll2'
             AND missions.source_id = %s
+        ON DUPLICATE KEY UPDATE role = NULL
     """
 
     # using the logic from db_management.py to createa  db connection
