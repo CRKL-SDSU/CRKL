@@ -77,8 +77,10 @@ encourage caching it instead of querying the API from every client.
   launch's launch service provider, which CRKL shows on each launch as
   **Launch provider** and does not copy into a mission's agencies. The launch
   list responses we import also do not say which spacecraft flew on a launch,
-  so real spacecraft have no related missions yet. The sample data has more
-  relationships than the real data for this reason.
+  so real spacecraft have no related missions yet. Launch Library 2 also does
+  not say what role an agency played in a mission, so real related agencies
+  show no role, while the sample data shows **Primary** or **Contributor**.
+  The sample data has more relationships than the real data for this reason.
 - **Mission target and orbit:** Launch Library 2 has no field for a mission's
   destination. CRKL shows the name of the mission's orbit as Launch Library 2
   records it (for example, **Orbit: Lunar Orbit** for Apollo 11), and leaves

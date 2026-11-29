@@ -240,12 +240,18 @@ describe("ExplorePage", () => {
       expect(screen.getByRole("dialog")).toHaveTextContent("Test Mission")
     );
     expect(fetchMock.mock.calls[1][0]).toContain("/launches/7");
+    // a related record reads as something to open: a tooltip and an arrow
+    const related = screen.getByRole("button", { name: /Test Mission/i });
+    expect(related).toHaveAttribute("title", "Open Test Mission");
+    expect(related.querySelector(".related-arrow")).toHaveTextContent("→");
 
-    fireEvent.click(screen.getByRole("button", { name: /Test Mission/i }));
+    fireEvent.click(related);
     await waitFor(() =>
       expect(screen.getByRole("dialog")).toHaveTextContent("mission detail")
     );
     expect(fetchMock.mock.calls[2][0]).toContain("/missions/3");
+    // an empty related list says so instead of showing a bare heading
+    expect(screen.getByRole("dialog")).toHaveTextContent("None recorded.");
 
     fireEvent.click(screen.getByRole("button", { name: /Previous detail/i }));
     await waitFor(() =>
