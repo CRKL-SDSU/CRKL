@@ -23,6 +23,10 @@ sequenceDiagram
     Next-->>Browser: JSON response
 ```
 
+Adding or removing a mission tag follows the same path with `POST` or
+`DELETE`; the BFF accepts those only for mission tags and only from its own
+origin.
+
 The BFF entrypoint is `frontend/app/api/[...path]/route.ts`. Its private
 backend address is configured with the server-only `CRKL_BACKEND_URL`
 environment variable. The browser must not call the backend address directly.
@@ -38,9 +42,11 @@ The app can be run in two ways:
 - **Docker Compose** (`docker-compose.yaml`), for deployment and demos: one
   command builds the images and starts MySQL, the private FastAPI backend,
   and the public Next.js frontend. Health checks start each service only
-  after the one it depends on is ready. On first start, MySQL loads the
-  schema, the sample data, and the least-privilege `crkl` user. Only the
-  frontend port (3000) is published.
+  after the one it depends on is ready. On first start, MySQL creates the
+  schema and the least-privilege `crkl` user, so the database starts empty.
+  `docker compose run --rm load-real-data` then loads the Launch Library 2
+  snapshot through the ETL pipeline (`load-dummy-data` loads the sample data
+  instead). Only the frontend port (3000) is published.
 - **Local development** (`scripts/dev.sh`), without Docker: starts Homebrew
   MySQL if needed, the backend with auto-reload, and the Next.js dev server,
   and stops both servers on Ctrl+C.
@@ -81,10 +87,11 @@ flowchart TD
         direction TB
         d0["Create .env from .env.example<br/>CRKL_DB_ROOT_PASSWORD, CRKL_DB_USER_PASSWORD"] --> d1
         d1["Build backend and frontend images"] --> d2
-        d2["Start mysql container<br/>first start: DDL.sql, dummy_data.sql, crkl user"] --> d3{mysql healthy?}
+        d2["Start mysql container<br/>first start: DDL.sql, crkl user (empty tables)"] --> d3{mysql healthy?}
         d3 -- Yes --> d4["Start private backend container<br/>CRKL_CONFIG_PATH=conf/docker.yaml"]
         d4 --> d5{backend healthy?}
         d5 -- Yes --> d6["Start public frontend container<br/>CRKL_BACKEND_URL=http://backend:8000<br/>port 3000"]
+        d6 --> d7["docker compose run --rm load-real-data<br/>ETL loads the LL2 snapshot, then ANALYZE TABLE"]
     end
 
     subgraph Local["Local development: scripts/dev.sh"]
@@ -100,7 +107,7 @@ flowchart TD
 
     mode -- "Deploy or demo" --> d0
     mode -- "Develop locally" --> l0
-    d6 --> done((( Done )))
+    d7 --> done((( Done )))
     l7 --> done
 ```
 
