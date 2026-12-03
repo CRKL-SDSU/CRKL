@@ -64,10 +64,11 @@
           <tr><th>Folder</th><th>Contents</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>backend/</code></td><td>FastAPI application (<code>code/</code>), configuration (<code>conf/</code>), tests (<code>tests/</code>), and Dockerfile</td></tr>
+          <tr><td><code>backend/</code></td><td>FastAPI application (<code>code/</code>), the Launch Library 2 ETL pipeline (<code>code/ingestion/</code>), the data snapshot it loads (<code>data/snapshot/</code>), configuration (<code>conf/</code>), tests (<code>tests/</code>), and Dockerfile</td></tr>
           <tr><td><code>frontend/</code></td><td>Next.js application (<code>app/</code>) with the Explore page and its tests, and Dockerfile</td></tr>
-          <tr><td><code>specs/</code></td><td>OpenAPI specification, database DDL and sample data, and ER diagram</td></tr>
-          <tr><td><code>docker-compose.yaml</code>, <code>docker/</code></td><td>Docker Compose setup and the MySQL application-user script</td></tr>
+          <tr><td><code>specs/</code></td><td>OpenAPI specification, database DDL, migrations, sample data, and ER diagram</td></tr>
+          <tr><td><code>docker-compose.yaml</code>, <code>docker/</code></td><td>Docker Compose setup, the MySQL application-user script, and the data-loading scripts</td></tr>
+          <tr><td><code>GRADING.md</code></td><td>Step-by-step guide for graders: start the app, load the real data, and what to try</tr>
           <tr><td><code>scripts/dev.sh</code></td><td>Local development startup script (without Docker)</td></tr>
           <tr><td><code>docs/</code></td><td>This website, published with GitHub Pages</td></tr>
           <tr><td><code>.github/workflows/</code></td><td>CI: backend tests, frontend type check and tests, and a production build</td></tr>
@@ -88,9 +89,9 @@
     </ul>
 
     <h3 id="run-code">1. Get the code</h3>
-    <p>Clone the <code>phase1</code> tag, the exact version we submitted for Phase 1, and open its folder:</p>
-    <p class="path"><code>git clone --branch phase1 https://github.com/CRKL-SDSU/CRKL.git</code><br><code>cd CRKL</code></p>
-    <p>Or download <a href="https://github.com/CRKL-SDSU/CRKL/archive/refs/tags/phase1.zip">the <code>phase1</code> source code as a ZIP</a>, unzip it, and open the <code>CRKL-phase1</code> folder in a terminal.</p>
+    <p>Clone the <code>phase2</code> tag, the exact version we submitted for Phase 2, and open its folder:</p>
+    <p class="path"><code>git clone --branch phase2 https://github.com/CRKL-SDSU/CRKL.git</code><br><code>cd CRKL</code></p>
+    <p>Or download <a href="https://github.com/CRKL-SDSU/CRKL/archive/refs/tags/phase2.zip">the <code>phase2</code> source code as a ZIP</a>, unzip it, and open the <code>CRKL-phase2</code> folder in a terminal.</p>
     <p>Git may say you are in a “detached HEAD” state. That's expected for a tag and needs no action.</p>
 
     <h3 id="run-configure">2. Configure</h3>
@@ -163,8 +164,8 @@
     <h3 id="run-check">5. Check that it works</h3>
     <ol>
       <li>Open <a href="http://localhost:3000/explore">http://localhost:3000/explore</a>.</li>
-      <li>Select <strong>Launches</strong>, keep <strong>Include related records</strong> checked, and search for <code>lunar</code>. Launches also match through their missions' descriptions.</li>
-      <li>Uncheck <strong>Include related records</strong> and search again: only the few launches with "lunar" in their own fields remain.</li>
+      <li>Select <strong>Launches</strong>, keep <strong>Include related records</strong> checked, and search for <code>lunar</code>. Launches also match through their missions, so 164 launches appear.</li>
+      <li>Uncheck <strong>Include related records</strong> and search again: only the 14 launches with "lunar" in their own fields remain.</li>
     </ol>
     <p>See the <a href="instructions.html">Instructions</a> for everything else you can do on the Explore page.</p>
 

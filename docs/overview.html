@@ -43,14 +43,14 @@
 
     <h2 id="what">What CRKL-Space is</h2>
     <p class="lead">CRKL-Space is a database-driven web application for exploring space exploration data. It stores missions, the agencies that run them, the spacecraft they use, and the launches that carry them, and lets you search and move between these records through their relationships.</p>
-    <p>The data model follows <a href="https://thespacedevs.com/llapi">Launch Library 2</a> (LL2), a public API maintained by The Space Devs, so the catalog can later be filled with real launch and mission data.</p>
+    <p>The data model follows <a href="https://thespacedevs.com/llapi">Launch Library 2</a> (LL2), a public API maintained by The Space Devs, and the catalog is filled with real LL2 data: every launch from Sputnik 1 in 1957 to those scheduled when the snapshot was taken.</p>
 
     <h2 id="problem">The problem</h2>
     <p>Information about spaceflight is spread across agency websites, news articles, and launch schedules. Each source describes one piece: a launch date, a spacecraft, a mission goal. Answering a connected question takes several searches, for example:</p>
     <ul>
-      <li>Which missions is NASA taking part in, and in what role?</li>
-      <li>Which spacecraft have flown on missions to the Moon?</li>
-      <li>Which launches carry Mars missions?</li>
+      <li>Which launches carried missions to the Moon?</li>
+      <li>Which agency launched Apollo 11, and what did the mission do?</li>
+      <li>Which missions flew past Halley's Comet?</li>
     </ul>
     <p>CRKL-Space stores these entities and the links between them in one relational database, so a single search can follow those connections.</p>
 
@@ -69,7 +69,7 @@
       </div>
       <div class="feature">
         <h3>Related-record search</h3>
-        <p>Find records through their links: searching missions for "NASA" returns every mission NASA takes part in.</p>
+        <p>Find records through their links: searching launches for "lunar" finds 164 launches when their missions count, against 14 that say "lunar" themselves.</p>
       </div>
       <div class="feature">
         <h3>Linked detail view</h3>
@@ -79,34 +79,60 @@
         <h3>Browsing history</h3>
         <p>Back and Forward controls in the detail panel retrace the path you took through the catalog.</p>
       </div>
+      <div class="feature">
+        <h3>Gmail-style queries and tags</h3>
+        <p>Combine words with <code>OR</code>, exclude them with <code>-</code>, match <code>"exact phrases"</code>, and search your own mission tags with <code>tag:moon</code>.</p>
+      </div>
+      <div class="feature">
+        <h3>Traceable to the source</h3>
+        <p>Every real record shows where it came from, and its source ID links to the record in the LL2 API. Images show their credit and license.</p>
+      </div>
+      <div class="feature">
+        <h3>Shareable links</h3>
+        <p>The address bar keeps the search and the open record, so a link opens the same view on any computer with the same data.</p>
+      </div>
+      <div class="feature">
+        <h3>AI prompt</h3>
+        <p>Copy a ready-made prompt with a record's details and its LL2 links, to ask an AI assistant for primary sources and more detail.</p>
+      </div>
     </div>
     <p>See the <a href="instructions.html">Instructions</a> for how to use each feature.</p>
 
     <h2 id="data">The data</h2>
-    <p>The Phase 1 prototype runs on a sample dataset in the LL2 format:</p>
+    <p>The catalog loads a snapshot of the LL2 API, included in the repository, with one command. Loading it takes seconds and doesn't call the API, which allows only 15 requests an hour.</p>
     <div class="table-wrap">
       <table>
         <thead>
           <tr><th>Entity</th><th>Records</th><th>Examples</th></tr>
         </thead>
         <tbody>
-          <tr><td>Agencies</td><td>5</td><td>NASA, ESA, JAXA, SpaceX, ISRO</td></tr>
-          <tr><td>Launches</td><td>20</td><td>Artemis IV SLS Flight, Falcon Heavy Interplanetary</td></tr>
-          <tr><td>Spacecraft</td><td>150</td><td>Orion Deep Space Variant, Aditya-L1 Solar Observatory</td></tr>
-          <tr><td>Missions</td><td>100</td><td>Lunar South Pole Habitation Scout, Martian Phobos Orbital Insertion</td></tr>
+          <tr><td>Agencies</td><td>350</td><td>NASA, JAXA, ESA, SpaceX, Mitsubishi Heavy Industries</td></tr>
+          <tr><td>Launches</td><td>8,157</td><td>Saturn V | Apollo 11, Falcon 9 Block 5 | Crew-7</td></tr>
+          <tr><td>Spacecraft</td><td>614</td><td>Apollo Columbia CSM-107, Space Shuttle Columbia</td></tr>
+          <tr><td>Missions</td><td>7,596</td><td>Apollo 11, Giotto, Crew-7</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Every record keeps its upstream source (<code>source_provider</code>) and identifier (<code>source_id</code>), so it can be matched and updated when the catalog is synchronized with LL2.</p>
+    <p>Every record keeps its upstream source (<code>source_provider</code>) and identifier (<code>source_id</code>), so reloading updates records instead of duplicating them. Relationships are loaded as LL2 records them, without guessing new ones: LL2 names the agencies behind only some missions, gives each mission an orbit but not a destination, and doesn't say which spacecraft flew on a launch in the data we load. Each launch shows the agency that carried it out as its launch provider.</p>
+    <p>The fictional sample data from Phase 1 is still in the repository for testing, and can be loaded instead of or alongside the real data. Its records are labeled <strong>Source: Dummy</strong>.</p>
 
     <h2 id="status">Status and roadmap</h2>
-    <p><strong>Phase 1 (current):</strong> a working prototype with the schema, sample data, REST API, and Explore page. Backend and frontend tests run automatically on GitHub for every change.</p>
+    <p><strong>Phase 1:</strong> a working prototype with the schema, sample data, REST API, and Explore page. Backend and frontend tests run automatically on GitHub for every change.</p>
+    <p><strong>Phase 2 (current):</strong></p>
+    <ul>
+      <li>Real LL2 data through an ETL pipeline (extract, transform, load), with a snapshot to load it offline.</li>
+      <li>The database starts empty; the real or sample data loads with one command, added or replacing what is there.</li>
+      <li>Gmail-style queries and user tags on missions.</li>
+      <li>Images with credits and licenses, launch providers, mission orbits, and links from each record to its LL2 source.</li>
+      <li>Shareable links and an AI prompt for each record.</li>
+      <li>Searches over 8,000 launches stay under a tenth of a second: the ETL refreshes MySQL's table statistics after loading, so related-record searches use the indexes from the first query.</li>
+    </ul>
     <p><strong>Next steps:</strong></p>
     <ul>
-      <li>Load real data from the LL2 API and keep it synchronized, with a log of each sync run.</li>
-      <li>Support launches and spacecraft that exist without a mission, such as test flights.</li>
-      <li>Add tags to group and filter missions.</li>
-      <li>Measure query performance as the dataset grows, and add indexes where searches slow down.</li>
+      <li>Keep the data synchronized with LL2 on a schedule, using the pipeline's incremental loading.</li>
+      <li>Link spacecraft to the missions they flew, from LL2's detailed launch data.</li>
+      <li>Add logins, so tags record who added them.</li>
+      <li>Search launches by their launch provider, and list each agency's launches.</li>
     </ul>
     <p class="note">Ready to try it? Continue to the <a href="instructions.html">Instructions</a>.</p>
   </main>
