@@ -159,8 +159,9 @@ the other.
 Docker Compose starts MySQL, the FastAPI backend, and the Next.js frontend. You only need
 [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-To run the exact version submitted for Phase 1, use the `phase1` tag:
-`git clone --branch phase1 https://github.com/CRKL-SDSU/CRKL.git`.
+To run the exact version submitted for Phase 2, use the `phase2` tag:
+`git clone --branch phase2 https://github.com/CRKL-SDSU/CRKL.git`.
+The Phase 1 submission is still available with the `phase1` tag.
 
 ```bash
 cp .env.example .env      # then replace both placeholder passwords in .env with your own
