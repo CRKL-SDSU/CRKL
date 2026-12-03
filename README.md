@@ -21,24 +21,19 @@ where AI was used.
 | Christopher | API research: evaluating space-data APIs such as Launch Library 2, the data they return, and their formats, for importing real data |
 | Kazuhiro | Data model, API endpoints, and SQL: the mission-centric schema with junction tables, the search and related-record SQL (`EXISTS` subqueries over the junction tables), the **Include related records** option, and the attributes shown on search result cards |
 | Lia | Project structure, the first frontend pages (now in `legacy/vite-frontend`), and the project website (`docs/`: About, Team, styles) |
-| Ryan | Backend server skeleton (`backend/code/main.py`, `db_management.py`), the first database schema, and the code comments in the backend; in Phase 2, the Launch Library 2 ETL pipeline (`backend/code/ingestion/`: extract, transform, and load, with paging, checkpoints and caching to stay within the API's rate limit, and incremental loading by a `last_updated` watermark) and the data snapshots in `backend/data/snapshot/` |
+| Ryan | Backend server skeleton (`backend/code/main.py`, `db_management.py`), the first database schema, and the code comments in the backend |
 
 **Design decisions made by the team:** basing the data model on Launch
 Library 2; reducing the original design to four core entities (agencies,
 missions, launches, spacecraft) connected through junction tables; keeping the
 backend and database private behind a Next.js proxy; and running search in
-MySQL instead of in the browser. In Phase 2: loading Launch Library 2's
-relationships as it records them instead of inferring new ones (so missions
-show an orbit but no made-up target, and agencies no made-up role); starting
-with an empty database and loading real or sample data on request; and naming
-records in shared links by their source ID, which is the same on every
-database.
+MySQL instead of in the browser.
 
 ### Where AI was used
 
 | Tool | Used for |
 | --- | --- |
-| GitHub Copilot, Claude Code | Implementing the FastAPI endpoints and the Next.js proxy from our OpenAPI spec and DDL; backend and frontend tests; the GitHub Actions CI workflow; Docker Compose and the local development script; the user guide and overview pages; rendering the ER diagram from `specs/db/diagram.mmd`. In Phase 2: the Gmail-style query parser, tags, images, the detail panel's source links and notes, and shareable links; the data-loading commands and `GRADING.md`; and changes to the ETL for launch providers, mission orbits, agency roles, and refreshing table statistics after a load |
+| GitHub Copilot, Claude Code | Implementing the FastAPI endpoints and the Next.js proxy from our OpenAPI spec and DDL; backend and frontend tests; the GitHub Actions CI workflow; Docker Compose and the local development script; the user guide and overview pages; rendering the ER diagram from `specs/db/diagram.mmd` |
 
 **How we reviewed AI output:** code changes went through pull requests;
 backend tests, frontend type checks and tests, and a production build run in
