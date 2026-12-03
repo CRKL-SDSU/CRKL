@@ -14,10 +14,13 @@ You don't need MySQL, Python, or Node.js.
 ## 2. Start
 
 ```bash
-git clone https://github.com/CRKL-SDSU/CRKL.git
+git clone --branch phase2 https://github.com/CRKL-SDSU/CRKL.git
 cd CRKL
 cp .env.example .env
 ```
+
+The `phase2` tag is the exact version we submitted. Git may say you are in a
+"detached HEAD" state; that's expected for a tag and needs no action.
 
 Open `.env` and replace both placeholder passwords with any passwords of your
 own (no single quotes). Then start the services:
