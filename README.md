@@ -20,7 +20,7 @@ where AI was used.
 | --- | --- |
 | Christopher | API research: evaluating space-data APIs such as Launch Library 2, the data they return, and their formats, for importing real data |
 | Kazuhiro | Data model, API endpoints, and SQL: the mission-centric schema with junction tables, the search and related-record SQL (`EXISTS` subqueries over the junction tables), the **Include related records** option, and the attributes shown on search result cards |
-| Lia | Project structure, the first frontend pages (now in `legacy/vite-frontend`), and the project website (`docs/`: About, Team, styles) |
+| Lia | Project structure, the first frontend pages (`legacy/vite-frontend` in the `phase1` tag), and the project website (`docs/`: About, Team, styles) |
 | Ryan | Backend server skeleton (`backend/code/main.py`, `db_management.py`), the first database schema, and the code comments in the backend |
 
 **Design decisions made by the team:** basing the data model on Launch
