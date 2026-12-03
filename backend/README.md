@@ -8,7 +8,7 @@ The backend is a FastAPI service that provides the CRKL REST API. It runs on
 From the repository root, install the backend dependencies:
 
 ```bash
-python3 -m pip install -r backend/installation.txt
+python3 -m pip install -r backend/requirements.txt
 ```
 
 Create the local database configuration:
@@ -66,6 +66,38 @@ curl http://127.0.0.1:8000/api/v1/health
 
 The health endpoint reports whether the API can connect to the configured
 `crkl_db` MySQL database.
+
+## Load data (ETL)
+
+`code/ingestion/` is the ETL pipeline that loads real data from the
+[Launch Library 2 API](https://thespacedevs.com/llapi) into MySQL:
+
+| File | Step |
+| --- | --- |
+| `extractor.py` | Fetches agencies, spacecraft, and launches page by page, with checkpoints and a cache in `backend/data/cache/` to stay within the API's limit of 15 requests per hour |
+| `transformer.py` | Fits each record to our columns, and collects the missions nested inside launches |
+| `loader.py` | Upserts on `(source_provider, source_id)`, so a rerun updates records instead of duplicating them, then fills the junction tables |
+| `manager.py` | Runs the steps in order, then refreshes MySQL's table statistics with `ANALYZE TABLE` |
+
+The extractor reads finished fetches from `backend/data/cache/` and only calls
+the API for what is missing. To load the snapshot in the repository without
+calling the API, copy it into the cache first, then run the manager from
+`backend/code`:
+
+```bash
+mkdir -p backend/data/cache
+cp backend/data/snapshot/*.json backend/data/cache/
+cd backend/code
+python3 -m ingestion.manager
+```
+
+With Docker, `docker compose run --rm load-real-data` does the same; see
+[Load data](../README.md#load-data) in the main README.
+
+Relationships are loaded as Launch Library 2 records them: launches link to
+their missions and their launch provider, only some missions list their
+agencies (with no role), and each mission keeps its orbit's name in
+`missions.orbit` while `target_body` stays empty.
 
 ## Tests
 
