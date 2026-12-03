@@ -252,8 +252,11 @@ describe("ExplorePage", () => {
       expect(screen.getByRole("dialog")).toHaveTextContent("mission detail")
     );
     expect(fetchMock.mock.calls[2][0]).toContain("/missions/3");
-    // an empty related list says so instead of showing a bare heading
-    expect(screen.getByRole("dialog")).toHaveTextContent("None recorded.");
+    // an empty related list says so instead of showing a bare heading;
+    // the header says "mission detail" while the record is still loading, so wait for it
+    await waitFor(() =>
+      expect(screen.getByRole("dialog")).toHaveTextContent("None recorded.")
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /Previous detail/i }));
     await waitFor(() =>
