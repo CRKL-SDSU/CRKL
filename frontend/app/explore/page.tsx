@@ -481,9 +481,10 @@ export default function ExplorePage() {
             <div className="results-heading">
               <div>
                 <p className="eyebrow">SEARCH RESULTS</p>
-                <h2>{results.length} results for {searchedQuery ? `“${searchedQuery}”` : "all records"}</h2>
+                <h2>{total ?? results.length} {(total ?? results.length) === 1 ? "result" : "results"} for {searchedQuery ? `“${searchedQuery}”` : "all records"}</h2>
               </div>
-              <span>{total ?? results.length} records in catalog</span>
+              {/* the page loads at most 100 records, so say when there are more */}
+              {total !== null && total > results.length && <span>Showing the first {results.length}</span>}
             </div>
             {results.length === 0 ? (
               <div className="no-results">No records matched your search.</div>

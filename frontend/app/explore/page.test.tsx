@@ -51,6 +51,22 @@ describe("ExplorePage", () => {
     expect(fetchMock.mock.calls[0][0]).toContain("related=false");
   });
 
+  it("shows the total number of matches, not only the records on the page", async () => {
+    vi.spyOn(global, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({ count: 164, results: [{ launch_id: 1, name: "Test Launch" }] }),
+        { status: 200 }
+      )
+    );
+
+    render(<ExplorePage />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "lunar" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(await screen.findByText("164 results for “lunar”")).toBeInTheDocument();
+    expect(screen.getByText("Showing the first 1")).toBeInTheDocument();
+  });
+
   it("searches by tag when a tag on a result card is clicked", async () => {
     const fetchMock = vi
       .spyOn(global, "fetch")
