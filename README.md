@@ -19,26 +19,33 @@ where AI was used.
 | Member | Original work |
 | --- | --- |
 | Christopher | API research: evaluating space-data APIs such as Launch Library 2, the data they return, and their formats, for importing real data |
-| Kazuhiro | Data model, API endpoints, and SQL: the mission-centric schema with junction tables, the search and related-record SQL (`EXISTS` subqueries over the junction tables), the **Include related records** option, and the attributes shown on search result cards |
-| Lia | Project structure, the first frontend pages (`legacy/vite-frontend` in the `phase1` tag), and the project website (`docs/`: About, Team, styles) |
-| Ryan | Backend server skeleton (`backend/code/main.py`, `db_management.py`), the first database schema, and the code comments in the backend |
+| Kazuhiro | Data model, API endpoints, and SQL: the mission-centric schema with junction tables, the search and related-record SQL (`EXISTS` subqueries over the junction tables), the **Include related records** option, and the attributes shown on search result cards. **Phase 2:** the design and implementation of user tags and the Gmail-style search syntax (AND, `OR`, `-`, phrases, `tag:`, parentheses) and its rules with AI support; the schema changes for Launch Library 2 data; shareable explore URLs that identify records by source ID; and refreshing table statistics (`ANALYZE TABLE`) after the ETL load, after finding that related search was slow without it |
+| Lia | Project structure, the first frontend pages (`legacy/vite-frontend` in the `phase1` tag), and the project website (`docs/`: About, Team, styles). **Phase 2:** the website update (styles, home page image, and Team page) |
+| Ryan | Backend server skeleton (`backend/code/main.py`, `db_management.py`), the first database schema, and the code comments in the backend. **Phase 2:** the Launch Library 2 ETL pipeline (`backend/code/ingestion/`: extract, transform, load, with incremental loading), the data snapshot in `backend/data/snapshot/`, and the schema migration `specs/db/migrations/001_update_existing_schema.sql` |
 
 **Design decisions made by the team:** basing the data model on Launch
 Library 2; reducing the original design to four core entities (agencies,
 missions, launches, spacecraft) connected through junction tables; keeping the
 backend and database private behind a Next.js proxy; and running search in
 MySQL instead of in the browser.
+In Phase 2: starting with an empty database and loading real or sample data on
+request; loading relationships only as Launch Library 2 records them, without
+inferring new ones; storing image URLs and their credits instead of copying
+images; and labeling sample data as "Dummy" so it is never shown as real data.
 
 ### Where AI was used
 
 | Tool | Used for |
 | --- | --- |
 | GitHub Copilot, Claude Code | Implementing the FastAPI endpoints and the Next.js proxy from our OpenAPI spec and DDL; backend and frontend tests; the GitHub Actions CI workflow; Docker Compose and the local development script; the user guide and overview pages; rendering the ER diagram from `specs/db/diagram.mmd` |
+| Claude Code (Phase 2) | Support in implementing shareable URLs, record images, the AI prompt button, light/dark theming, the data-loading scripts, tests |
 
 **How we reviewed AI output:** code changes went through pull requests;
 backend tests, frontend type checks and tests, and a production build run in
 GitHub Actions on every push; and queries were checked against MySQL with
 `EXPLAIN`.
+In Phase 2, we also loaded the full Launch Library 2 snapshot and checked the
+search results and query speed against the real data.
 
 **About `Co-authored-by` trailers:** Git operations (commits, pushes, pull
 requests) were run through AI tools as a matter of habit, including for changes
