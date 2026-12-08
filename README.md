@@ -38,7 +38,7 @@ images; and labeling sample data as "Dummy" so it is never shown as real data.
 | Tool | Used for |
 | --- | --- |
 | GitHub Copilot, Claude Code | Implementing the FastAPI endpoints and the Next.js proxy from our OpenAPI spec and DDL; backend and frontend tests; the GitHub Actions CI workflow; Docker Compose and the local development script; the user guide and overview pages; rendering the ER diagram from `specs/db/diagram.mmd` |
-| Claude Code (Phase 2) | Support in implementing shareable URLs, record images, the AI prompt button, light/dark theming, the data-loading scripts, tests |
+| Claude Code (Phase 2) | Support in implementing shareable URLs, record images, the AI prompt button, light/dark theming, the data-loading scripts, and tests |
 
 **How we reviewed AI output:** code changes went through pull requests;
 backend tests, frontend type checks and tests, and a production build run in
